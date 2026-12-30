@@ -2015,7 +2015,12 @@ QAction* MainWindow::makeIconStyleAction()
     add(tr("Original Minecraft Pixel Art"), "original", IconList::Style::Original);
     add(tr("Prism Glass Style"), "glass", IconList::Style::Glass);
     button->setMenu(menu);
-    connect(icons, &IconList::styleApplied, view->viewport(), qOverload<>(&QWidget::update));
+    // The toolbar is built before the list of instances exists.
+    connect(icons, &IconList::styleApplied, this, [this] {
+        if (view) {
+            view->viewport()->update();
+        }
+    });
     return button;
 }
 

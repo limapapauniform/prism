@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "prismglass",
+  "version": "1.0.0",
+  "name": "Prism Glass Mac Fixes",
+  "description": "Keeps boss names and the player list clear of the notch, and makes the Fn key usable as a key binding, and undoes natural scrolling while playing.",
+  "authors": ["Lucas Ferrarese"],
+  "license": "GPL-3.0-only",
+  "environment": "client",
+  "mixins": ["prismglass.mixins.json"],
+  "depends": { "fabricloader": ">=0.17", "minecraft": "~26.4", "java": ">=25" }
+}
