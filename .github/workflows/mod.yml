@@ -1,0 +1,13 @@
+name: Mod
+on: { push: { branches: [mod-teste] } }
+jobs:
+  mac:
+    strategy: { fail-fast: false, matrix: { m: [macos-15, macos-14, macos-26] } }
+    runs-on: ${{ matrix.m }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: mod }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 25 }
+      - run: |
+          javac -d /tmp/o mod/src/prismglass/Mac.java && java -XstartOnFirstThread -cp /tmp/o prismglass.Mac
