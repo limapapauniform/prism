@@ -3,6 +3,9 @@
 set -x
 APP="$PWD/install/Prism Glass.app/Contents/MacOS/PrismGlass"
 D=/tmp/pg; S="$PWD/shots"; rm -rf $D; mkdir -p $D/instances "$S"
+# as texturas originais vêm do Minecraft baixado da Mojang, como no uso normal
+V=$(curl -s https://piston-meta.mojang.com/mc/game/version_manifest_v2.json | python3 -c "import json,sys;print(next(v['url'] for v in json.load(sys.stdin)['versions'] if v['id']=='26.4.1'))")
+mkdir -p $D/libraries/com/mojang/minecraft/26.4.1; curl -s -o $D/libraries/com/mojang/minecraft/26.4.1/minecraft-26.4.1-client.jar "$(curl -s $V | python3 -c "import json,sys;print(json.load(sys.stdin)['downloads']['client']['url'])")"
 cat > $D/prismlauncher.cfg <<C
 [General]
 ConfigVersion=1.3
@@ -16,7 +19,7 @@ SelectedInstance=hypixel
 StatusBarVisible=true
 C
 i=0
-for n in "hypixel|Hypixel Performance|creeper" "survival|Survival with friends|grass" "vanilla|26.4.1|diamond" "create|Create|gear" "skyblock|SkyBlock|gold" "teste|A longer instance name here|brick"; do
+for n in "hypixel|Hypixel Performance|hypixel" "survival|Survival with friends|grass" "vanilla|26.4.1|diamond" "create|Create|gear" "skyblock|BedWars|bedwars" "teste|A longer instance name here|brick"; do
   IFS='|' read id name icon <<< "$n"
   mkdir -p $D/instances/$id/.minecraft
   printf '[General]\nConfigVersion=1.3\nInstanceType=OneSix\nname=%s\niconKey=%s\n' "$name" "$icon" > $D/instances/$id/instance.cfg

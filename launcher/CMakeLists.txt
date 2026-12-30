@@ -186,6 +186,8 @@ set(NEWS_SOURCES
 # Icon interface
 set(ICONS_SOURCES
     # Icons System and related code
+    icons/OriginalIcons.h
+    icons/OriginalIcons.cpp
     icons/IconUtils.h
     icons/IconUtils.cpp
 )

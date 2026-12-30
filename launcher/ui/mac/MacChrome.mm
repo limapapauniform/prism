@@ -103,6 +103,74 @@ NSImage* symbolImage(const QString& iconName, CGFloat pointSize, NSFontWeight we
     return [image imageWithSymbolConfiguration:config];
 }
 
+/// Where macOS keeps its own full-colour artwork. It is read from the Mac at run time and never shipped.
+const QHash<QString, QStringList>& systemArtTable()
+{
+    static const QString core = "/System/Library/CoreServices/CoreTypes.bundle/Contents/Resources/";
+    static const QString apps = "/System/Applications/";
+    static const QString tools = "/System/Applications/Utilities/";
+    static const QHash<QString, QStringList> table{
+        { "about", { core + "ToolbarInfo.icns" } },
+        { "accounts", { core + "UserIcon.icns", core + "GroupIcon.icns" } },
+        { "noaccount", { core + "UserIcon.icns", core + "GroupIcon.icns" } },
+        { "appearance", { "/System/Library/ColorPickers", apps + "Photos.app" } },
+        { "bug", { "/System/Library/CoreServices/Applications/Feedback Assistant.app" } },
+        { "centralmods", { core + "ToolbarUtilitiesFolderIcon.icns", core + "GenericFolderIcon.icns" } },
+        { "checkupdate", { apps + "App Store.app" } },
+        { "copy", { core + "ClippingPicture.icns", core + "GenericDocumentIcon.icns" } },
+        { "coremods", { core + "KEXT.icns" } },
+        { "custom-commands", { tools + "Terminal.app" } },
+        { "datapacks", { core + "GenericDocumentIcon.icns" } },
+        { "delete", { core + "TrashIcon.icns" } },
+        { "export", { "/System/Library/CoreServices/Applications/Archive Utility.app" } },
+        { "externaltools", { apps + "Automator.app" } },
+        { "help", { core + "HelpIcon.icns", apps + "Tips.app" } },
+        { "instance-settings", { apps + "System Settings.app" } },
+        { "java", { core + "ExecutableBinaryIcon.icns" } },
+        { "language", { apps + "Dictionary.app" } },
+        { "launcher", { apps + "Apps.app", apps + "Launchpad.app" } },
+        { "loadermods", { core + "KEXT.icns" } },
+        { "log", { tools + "Console.app" } },
+        { "news", { "/System/Cryptexes/App/System/Applications/Safari.app", "/Applications/Safari.app" } },
+        { "notes", { apps + "Notes.app" } },
+        { "proxy", { core + "GenericNetworkIcon.icns" } },
+        { "rename", { apps + "TextEdit.app" } },
+        { "resourcepacks", { apps + "Photos.app" } },
+        { "screenshots", { tools + "Screenshot.app" } },
+        { "server", { core + "GenericFileServerIcon.icns" } },
+        { "settings", { apps + "System Settings.app" } },
+        { "shaderpacks", { apps + "Weather.app" } },
+        { "shortcut", { apps + "Shortcuts.app" } },
+        { "tag", { core + "GroupFolder.icns" } },
+        { "viewfolder", { core + "GenericFolderIcon.icns" } },
+        { "worlds", { apps + "Maps.app" } },
+    };
+    return table;
+}
+
+/// The macOS artwork for an icon name at the given size, or nil when this Mac has none.
+NSImage* systemArt(const QString& iconName, CGFloat side)
+{
+    if (iconName == "appearance") {
+        NSImage* wheel = [[[NSImage imageNamed:NSImageNameColorPanel] copy] autorelease];
+        wheel.size = NSMakeSize(side, side);
+        return wheel;
+    }
+    for (const QString& path : systemArtTable().value(iconName)) {
+        NSString* file = path.toNSString();
+        if (![NSFileManager.defaultManager fileExistsAtPath:file]) {
+            continue;
+        }
+        NSImage* image = path.endsWith(".icns") ? [[[NSImage alloc] initWithContentsOfFile:file] autorelease]
+                                                : [[[NSWorkspace.sharedWorkspace iconForFile:file] copy] autorelease];
+        if (image) {
+            image.size = NSMakeSize(side, side);
+            return image;
+        }
+    }
+    return nil;
+}
+
 NSImage* pixmapImage(const QIcon& icon, int side)
 {
     const QPixmap pixmap = icon.pixmap(QSize(side, side), 2.0);
@@ -120,9 +188,12 @@ NSImage* pixmapImage(const QIcon& icon, int side)
     return image;
 }
 
-/// SF Symbol when the icon has one, otherwise the icon itself (brand logos, faces).
+/// Apple's own artwork first, then a plain glyph for things like "+", then the icon itself (logos, faces).
 NSImage* imageFor(const QIcon& icon, CGFloat pointSize, int side)
 {
+    if (NSImage* art = systemArt(icon.name(), side)) {
+        return art;
+    }
     NSImage* symbol = symbolImage(icon.name(), pointSize);
     return symbol ? symbol : pixmapImage(icon, side);
 }
@@ -237,8 +308,8 @@ static PGHandler* makeHandler(std::function<void(id)> block)
         [NSLayoutConstraint activateConstraints:@[
             [self.heightAnchor constraintEqualToConstant:30],
             [_icon.leadingAnchor constraintEqualToAnchor:self.leadingAnchor constant:8],
-            [_icon.widthAnchor constraintEqualToConstant:20],
-            [_icon.heightAnchor constraintEqualToConstant:20],
+            [_icon.widthAnchor constraintEqualToConstant:22],
+            [_icon.heightAnchor constraintEqualToConstant:22],
             [_icon.centerYAnchor constraintEqualToAnchor:self.centerYAnchor],
             [_label.leadingAnchor constraintEqualToAnchor:_icon.trailingAnchor constant:8],
             [_label.centerYAnchor constraintEqualToAnchor:self.centerYAnchor],
@@ -289,6 +360,7 @@ static PGHandler* makeHandler(std::function<void(id)> block)
 
 - (void)refreshColors
 {
+    _icon.alphaValue = self.enabled ? 1.0 : 0.4;  // coloured artwork ignores the tint
     if (!self.enabled) {
         _label.textColor = NSColor.tertiaryLabelColor;
         _icon.contentTintColor = NSColor.tertiaryLabelColor;
@@ -582,7 +654,7 @@ static PGRow* rowForAction(QAction* action, QObject* context)
         }
     };
     auto update = [action, row] {
-        [row setTitle:plainTitle(action->iconText().isEmpty() ? action->text() : action->iconText()) image:imageFor(action->icon(), 14, 18)];
+        [row setTitle:plainTitle(action->iconText().isEmpty() ? action->text() : action->iconText()) image:imageFor(action->icon(), 14, 20)];
         [row setMenuIndicator:action->menu() != nullptr];
         row.enabled = action->isEnabled();
         row.hidden = !action->isVisible();
@@ -650,8 +722,16 @@ MacInspector::MacInspector(QAction* launch, QAction* kill, const QList<QAction*>
                 }] autorelease];
         p->launch.contentTintColor = textColor;
         // The accent-coloured glass keeps template images dark, so the glyph carries its own colour.
-        p->launch.image = [symbolImage("launch", 12, NSFontWeightSemibold)
+        NSImage* play = [symbolImage("launch", 12, NSFontWeightSemibold)
             imageWithSymbolConfiguration:[NSImageSymbolConfiguration configurationWithPaletteColors:@[ textColor ]]];
+        // The bezel glues picture and title together, so the breathing room is part of the picture.
+        const NSSize glyph = play.size;
+        p->launch.image = [NSImage imageWithSize:NSMakeSize(glyph.width + 6, glyph.height)
+                                         flipped:NO
+                                  drawingHandler:^BOOL(NSRect) {
+                                    [play drawInRect:NSMakeRect(0, 0, glyph.width, glyph.height)];
+                                    return YES;
+                                  }];
         [p->launch.image setTemplate:NO];
         p->launch.enabled = launch->isEnabled();
         p->launch.toolTip = plainToolTip(launch);
@@ -932,7 +1012,7 @@ void installToolbar(QMainWindow* window, const QList<ToolbarItem>& items)
 
         const auto kind = item.kind;
         auto update = [action, native, kind] {
-            NSImage* image = imageFor(action->icon(), 15, 18);
+            NSImage* image = imageFor(action->icon(), 15, 22);
             native.label = plainTitle(action->text());
             native.toolTip = plainToolTip(action);
             native.hidden = !action->isVisible();
@@ -1022,12 +1102,13 @@ void writeSymbolThemes(const QString& directory)
         if (!index.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
             continue;
         }
-        QTextStream(&index) << "[Icon Theme]\nName=SF Symbols\nInherits=" << variant.fallback
+        QTextStream(&index) << "[Icon Theme]\nName=macOS\nInherits=" << variant.fallback
                             << "\nDirectories=symbols\n\n[symbols]\nSize=96\nType=Scalable\nMinSize=8\nMaxSize=256\n";
         index.close();
 
         for (auto it = symbolTable().cbegin(); it != symbolTable().cend(); ++it) {
-            NSImage* symbol = symbolImage(it.key(), 64);
+            NSImage* art = systemArt(it.key(), side);
+            NSImage* symbol = art ? art : symbolImage(it.key(), 64);
             if (!symbol) {
                 continue;
             }
@@ -1059,8 +1140,10 @@ void writeSymbolThemes(const QString& directory)
             const NSRect target =
                 NSMakeRect((side - size.width * scale) / 2, (side - size.height * scale) / 2, size.width * scale, size.height * scale);
             [symbol drawInRect:target];
-            [color set];
-            NSRectFillUsingOperation(NSMakeRect(0, 0, side, side), NSCompositingOperationSourceIn);
+            if (!art) {
+                [color set];
+                NSRectFillUsingOperation(NSMakeRect(0, 0, side, side), NSCompositingOperationSourceIn);
+            }
             [NSGraphicsContext restoreGraphicsState];
 
             NSData* png = [bitmap representationUsingType:NSBitmapImageFileTypePNG properties:@{}];

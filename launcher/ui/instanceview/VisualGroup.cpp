@@ -128,6 +128,8 @@ VisualGroup::HitResults VisualGroup::hitScan(const QPoint& pos) const
     // int x = pos.x();
     if (y < y_start) {
         results = VisualGroup::NoHit;
+    } else if (y < body_start && !hasTitle()) {
+        results = VisualGroup::NoHit;
     } else if (y < body_start) {
         results = VisualGroup::HeaderHit;
         int collapseSize = headerHeight() - 4;
@@ -150,8 +152,11 @@ void VisualGroup::drawHeader(QPainter* painter, const QStyleOptionViewItem& opti
 
 #ifdef Q_OS_MACOS
     {
+        if (!hasTitle()) {
+            return;
+        }
         // Title on the content margin, disclosure chevron right after it.
-        const QString title = text.isEmpty() ? QObject::tr("Ungrouped") : text;
+        const QString title = text;
         QFont font(QApplication::font());
         font.setWeight(QFont::DemiBold);
         const QFontMetrics metrics(font);
@@ -273,13 +278,28 @@ void VisualGroup::drawHeader(QPainter* painter, const QStyleOptionViewItem& opti
     // END: horizontal line
 }
 
+bool VisualGroup::hasTitle() const
+{
+#ifdef Q_OS_MACOS
+    return !text.isEmpty();
+#else
+    return true;
+#endif
+}
+
 int VisualGroup::totalHeight() const
 {
     return headerHeight() + contentHeight();
 }
 
-int VisualGroup::headerHeight()
+int VisualGroup::headerHeight() const
 {
+#ifdef Q_OS_MACOS
+    // Instances outside any group need no title.
+    if (text.isEmpty()) {
+        return 8;
+    }
+#endif
     QFont font(QApplication::font());
     font.setBold(true);
     QFontMetrics fontMetrics(font);

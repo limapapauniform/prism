@@ -236,6 +236,60 @@
         <file>scalable/discord.svg</file>
 
         <!-- flat instance icons CC BY-SA 4.0, Santiago Cézar -->
+        <file>scalable/instances/hypixel.svg</file>
+        <file>scalable/instances/bedwars.svg</file>
+        <file>scalable/instances/skyblock.svg</file>
+        <file>scalable/instances/skywars.svg</file>
+        <file>scalable/instances/duels.svg</file>
+        <file>scalable/instances/murdermystery.svg</file>
+        <file>scalable/instances/buildbattle.svg</file>
+        <file>scalable/instances/arcade.svg</file>
+        <file>scalable/instances/pvp.svg</file>
+        <file>scalable/instances/survival.svg</file>
+        <file>scalable/instances/hardcore.svg</file>
+        <file>scalable/instances/creative.svg</file>
+        <file>scalable/instances/adventure.svg</file>
+        <file>scalable/instances/parkour.svg</file>
+        <file>scalable/instances/speedrun.svg</file>
+        <file>scalable/instances/shield.svg</file>
+        <file>scalable/instances/trophy.svg</file>
+        <file>scalable/instances/pickaxe.svg</file>
+        <file>scalable/instances/axe.svg</file>
+        <file>scalable/instances/castle.svg</file>
+        <file>scalable/instances/house.svg</file>
+        <file>scalable/instances/village.svg</file>
+        <file>scalable/instances/heart.svg</file>
+        <file>scalable/instances/star.svg</file>
+        <file>scalable/instances/lightning.svg</file>
+        <file>scalable/instances/fire.svg</file>
+        <file>scalable/instances/snow.svg</file>
+        <file>scalable/instances/night.svg</file>
+        <file>scalable/instances/desert.svg</file>
+        <file>scalable/instances/mountains.svg</file>
+        <file>scalable/instances/ocean.svg</file>
+        <file>scalable/instances/potion.svg</file>
+        <file>scalable/instances/compass.svg</file>
+        <file>scalable/instances/book.svg</file>
+        <file>scalable/instances/chest.svg</file>
+        <file>scalable/instances/key.svg</file>
+        <file>scalable/instances/emerald.svg</file>
+        <file>scalable/instances/magic.svg</file>
+        <file>scalable/instances/ghost.svg</file>
+        <file>scalable/instances/halloween.svg</file>
+        <file>scalable/instances/christmas.svg</file>
+        <file>scalable/instances/tech.svg</file>
+        <file>scalable/instances/train.svg</file>
+        <file>scalable/instances/farm.svg</file>
+        <file>scalable/instances/cat.svg</file>
+        <file>scalable/instances/dog.svg</file>
+        <file>scalable/instances/horse.svg</file>
+        <file>scalable/instances/fish.svg</file>
+        <file>scalable/instances/spider.svg</file>
+        <file>scalable/instances/mushroom.svg</file>
+        <file>scalable/instances/cake.svg</file>
+        <file>scalable/instances/music.svg</file>
+        <file>scalable/instances/space.svg</file>
+        <file>scalable/instances/controller.svg</file>
         <file>scalable/instances/chicken.svg</file>
         <file>scalable/instances/creeper.svg</file>
         <file>scalable/instances/enderpearl.svg</file>

@@ -76,7 +76,9 @@ struct VisualGroup {
     int totalHeight() const;
 
     /// height of the group header, in pixels
-    static int headerHeight();
+    int headerHeight() const;
+    /// Whether there is a header that can be read and collapsed.
+    bool hasTitle() const;
 
     /// height of the group content, in pixels
     int contentHeight() const;

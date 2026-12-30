@@ -125,8 +125,8 @@ class InstanceView : public QAbstractItemView {
     int m_rightMargin = 20;
     int m_bottomMargin = 20;
     int m_categoryMargin = 12;
-    int m_spacing = 12;
-    int m_itemWidth = 104;
+    int m_spacing = 8;
+    int m_itemWidth = 120;
 #else
     int m_leftMargin = 5;
     int m_rightMargin = 5;

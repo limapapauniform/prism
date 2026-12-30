@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+ <!-- glyph: Material Design Icons (Pictogrammers), Apache-2.0 -->
+ <defs>
+  <linearGradient id="a" x1="12" y1="2" x2="12" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFD968"/><stop offset="1" stop-color="#EE9A12"/></linearGradient>
+  <linearGradient id="b" x1="12" y1="2" x2="12" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>
+ </defs>
+ <rect x="2" y="2" width="20" height="20" rx="4.6" fill="url(#a)"/>
+ <rect x="2.25" y="2.25" width="19.5" height="19.5" rx="4.35" fill="none" stroke="url(#b)" stroke-width=".5"/>
+ <g transform="translate(5.4 5.75) scale(.55)" fill="#000" fill-opacity=".16"><path d="M18 2C17.1 2 16 3 16 4H8C8 3 6.9 2 6 2H2V11C2 12 3 13 4 13H6.2C6.6 15 7.9 16.7 11 17V19.08C8 19.54 8 22 8 22H16C16 22 16 19.54 13 19.08V17C16.1 16.7 17.4 15 17.8 13H20C21 13 22 12 22 11V2H18M6 11H4V4H6V11M20 11H18V4H20V11Z"/></g>
+ <g transform="translate(5.4 5.4) scale(.55)" fill="#fff"><path d="M18 2C17.1 2 16 3 16 4H8C8 3 6.9 2 6 2H2V11C2 12 3 13 4 13H6.2C6.6 15 7.9 16.7 11 17V19.08C8 19.54 8 22 8 22H16C16 22 16 19.54 13 19.08V17C16.1 16.7 17.4 15 17.8 13H20C21 13 22 12 22 11V2H18M6 11H4V4H6V11M20 11H18V4H20V11Z"/></g>
+</svg>

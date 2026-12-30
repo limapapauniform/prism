@@ -182,7 +182,7 @@ void InstanceView::updateGeometries()
             } else {
                 auto cat = new VisualGroup(groupName, this);
                 if (m_fVisibility) {
-                    cat->collapsed = m_fVisibility(groupName);
+                    cat->collapsed = cat->hasTitle() && m_fVisibility(groupName);
                 }
                 cats.insert(groupName, cat);
                 cat->update();

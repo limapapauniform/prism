@@ -76,6 +76,8 @@
 #include <QStyleHints>
 #include <QTimer>
 #include "ui/mac/MacChrome.h"
+#include "ui/pages/instance/McClient.h"
+#include "ui/pages/instance/McResolver.h"
 #endif
 #include <QToolButton>
 #include <QWidget>
@@ -880,7 +882,11 @@ void MainWindow::setCatBackground(bool enabled)
 void MainWindow::updateCatState()
 {
     SettingsObject* settings = APPLICATION->settings();
+#ifdef Q_OS_MACOS
+    const bool catEnabled = false;
+#else
     const bool catEnabled = settings->get("EnableCat").toBool();
+#endif
     bool catVisible = settings->get("TheCat").toBool();
     if (!catEnabled && catVisible) {
         settings->set("TheCat", false);
@@ -1967,10 +1973,14 @@ void MainWindow::setupMacChrome()
                                         { Kind::Menu, ui->actionFoldersButton },
                                         { Kind::Button, ui->actionSettings },
                                         { Kind::Menu, ui->actionHelpButton },
-                                        { Kind::Button, ui->actionCAT },
+                                        { Kind::Menu, makeIconStyleAction() },
                                         { Kind::FlexibleSpace },
                                         { Kind::Account, ui->actionAccountsButton },
                                     });
+
+    ui->viewMenu->removeAction(ui->actionCAT);
+    ui->viewMenu->removeAction(ui->actionToggleStatusBar);
+    fetchServerIcon();
 
     ui->instanceToolBar->hide();
     m_macInspector = new MacInspector(ui->actionLaunchInstance, ui->actionKillInstance,
@@ -1982,6 +1992,55 @@ void MainWindow::setupMacChrome()
     connect(m_macInspector, &MacInspector::nameClicked, this, &MainWindow::on_actionRenameInstance_triggered);
     setContentsMargins(0, 0, MacChrome::InspectorWidth + MacChrome::Gutter, 0);
     setMinimumSize(760, 520);
+}
+
+/// Asks which pictures the instances get: ours, or the ones of the installed Minecraft.
+QAction* MainWindow::makeIconStyleAction()
+{
+    auto* button = new QAction(QIcon::fromTheme("appearance"), tr("Icon Style"), this);
+    button->setToolTip(tr("Choose the look of the instance icons"));
+    auto* menu = new QMenu(this);
+    auto* choices = new QActionGroup(menu);
+    auto* icons = APPLICATION->icons();
+    auto add = [&](const QString& text, const char* value, IconList::Style style) {
+        auto* choice = menu->addAction(text);
+        choice->setCheckable(true);
+        choice->setChecked(icons->style() == style);
+        choices->addAction(choice);
+        connect(choice, &QAction::triggered, this, [icons, value, style] {
+            APPLICATION->settings()->set("InstanceIconStyle", value);
+            icons->setStyle(style);
+        });
+    };
+    add(tr("Original Minecraft Pixel Art"), "original", IconList::Style::Original);
+    add(tr("Prism Glass Style"), "glass", IconList::Style::Glass);
+    button->setMenu(menu);
+    connect(icons, &IconList::styleApplied, view->viewport(), qOverload<>(&QWidget::update));
+    return button;
+}
+
+/// The server hands out its own picture, exactly as it does in the multiplayer list.
+void MainWindow::fetchServerIcon()
+{
+    if (APPLICATION->icons()->hasServerIcon()) {
+        return;
+    }
+    const QString domain = "mc.hypixel.net";
+    auto* resolver = new McResolver(this, domain, 25565);
+    connect(resolver, &McResolver::finished, resolver, &QObject::deleteLater);
+    connect(resolver, &McResolver::succeeded, this, [this, domain](QString ip, int port) {
+        auto* client = new McClient(this, domain, ip, port);
+        connect(client, &McClient::finished, client, &QObject::deleteLater);
+        connect(client, &McClient::succeeded, this, [](QJsonObject data) {
+            const QString prefix = "data:image/png;base64,";
+            const QString favicon = data.value("favicon").toString();
+            if (favicon.startsWith(prefix)) {
+                APPLICATION->icons()->setServerIcon(QByteArray::fromBase64(favicon.mid(prefix.size()).remove('\n').toLatin1()));
+            }
+        });
+        client->getStatusData();
+    });
+    resolver->ping();
 }
 
 void MainWindow::setupMacFooter()
@@ -2050,12 +2109,8 @@ void MainWindow::setupMacFooter()
     column->addWidget(footer);
     ui->horizontalLayout->addLayout(column);
 
-    m_macStatusRow->setVisible(APPLICATION->settings()->get("StatusBarVisible").toBool());
-    auto* toggleNews = new QAction(tr("News Toolbar"), this);
-    toggleNews->setCheckable(true);
-    toggleNews->setChecked(true);
-    connect(toggleNews, &QAction::toggled, m_macNewsRow, &QWidget::setVisible);
-    ui->viewMenu->addAction(toggleNews);
+    // Only the instances: no headlines, no play time.
+    footer->hide();
 
     updateMacFooterColors();
     connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this,

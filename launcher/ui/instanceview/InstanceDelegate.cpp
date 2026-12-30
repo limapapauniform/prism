@@ -69,9 +69,11 @@ static void viewItemTextLayout(QTextLayout& textLayout, int lineWidth, qreal& he
 
 #ifdef Q_OS_MACOS
 // Finder's icon view: the selection is a tile behind the icon and a pill behind the name.
+static constexpr int s_iconSize = 64;
 static constexpr int s_iconTop = 8;
-static constexpr int s_textTop = 48 + 2 * s_iconTop + 4;
+static constexpr int s_textTop = s_iconSize + 2 * s_iconTop + 6;
 #else
+static constexpr int s_iconSize = 48;
 static constexpr int s_iconTop = 0;
 static constexpr int s_textTop = 48 + 5;
 #endif
@@ -133,7 +135,7 @@ static QSize viewItemTextSize(const QStyleOptionViewItem* option)
     textLayout.setText(option->text);
     const int textMargin = style->pixelMetric(QStyle::PM_FocusFrameHMargin, option, option->widget) + 1;
     #ifdef Q_OS_MACOS
-    QRect bounds(0, 0, 104 - 2 * textMargin, 600);
+    QRect bounds(0, 0, 120 - 2 * textMargin, 600);
 #else
     QRect bounds(0, 0, 100 - 2 * textMargin, 600);
 #endif
@@ -157,7 +159,7 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
 
     QStyle* style = opt.widget ? opt.widget->style() : QApplication::style();
 
-    const int iconSize = 48;
+    const int iconSize = s_iconSize;
     QRect iconbox = opt.rect;
     const int textMargin = style->pixelMetric(QStyle::PM_FocusFrameHMargin, 0, opt.widget) + 1;
     QRect textRect = opt.rect;
@@ -197,7 +199,7 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
             painter->setRenderHint(QPainter::Antialiasing);
             painter->setPen(Qt::NoPen);
             painter->setBrush(fill);
-            painter->drawRoundedRect(tile, 12, 12);
+            painter->drawRoundedRect(tile, 16, 16);
         }
 #endif
         opt.icon.paint(painter, iconbox, Qt::AlignCenter, mode, state);
@@ -232,7 +234,7 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
 #ifdef Q_OS_MACOS
     if (opt.state & QStyle::State_Selected) {
         // Follow the widest line, so short names get a short pill.
-        QRectF pill(0, 0, qMin<qreal>(width + 12, opt.rect.width()), height + 4);
+        QRectF pill(0, 0, qMin<qreal>(width + 14, opt.rect.width()), height + 4);
         pill.moveCenter(QPointF(opt.rect.center().x() + 0.5, position.y() + height / 2));
         painter->setPen(Qt::NoPen);
         painter->setBrush(opt.palette.color(cg, QPalette::Highlight));
@@ -270,7 +272,7 @@ QSize ListViewDelegate::sizeHint(const QStyleOptionViewItem& option, const QMode
     height += szz.height();
     // FIXME: maybe the icon items could scale and keep proportions?
 #ifdef Q_OS_MACOS
-    return QSize(104, height);
+    return QSize(120, height);
 #else
     QSize sz(100, height);
     return sz;

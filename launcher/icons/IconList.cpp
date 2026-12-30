@@ -42,9 +42,16 @@
 #include <QMimeData>
 #include <QPixmap>
 #include <QSet>
+#include <QBuffer>
+#include <QDirIterator>
+#include <QFutureWatcher>
+#include <QImage>
 #include <QUrl>
+#include <QtConcurrentRun>
 #include "Application.h"
+#include "archive/ArchiveReader.h"
 #include "icons/IconUtils.h"
+#include "icons/OriginalIcons.h"
 #include "settings/SettingsObject.h"
 
 IconList::IconList(const QStringList& builtinPaths, const QString& path, QObject* parent) : QAbstractListModel(parent)
@@ -466,4 +473,134 @@ QString IconList::iconDirectory(const QString& key) const
         }
     }
     return getDirectory();
+}
+
+namespace {
+
+const QString s_serverIcon = "cache/instance-icons/server/hypixel.png";
+
+/// The most recent Minecraft that has been downloaded, or nothing before the first launch.
+QFileInfo newestClient()
+{
+    QFileInfo newest;
+    QDirIterator it("libraries/com/mojang/minecraft", { "minecraft-*-client.jar" }, QDir::Files, QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        it.next();
+        if (!newest.exists() || it.fileInfo().lastModified() > newest.lastModified()) {
+            newest = it.fileInfo();
+        }
+    }
+    return newest;
+}
+
+/// Reads the pictures out of the jar once and keeps them in the launcher's cache.
+QString prepareOriginals(const QString& jar, const QString& target)
+{
+    const QString done = target + "/done";
+    if (QFile::exists(done)) {
+        return target;
+    }
+    static const QString prefix = "assets/minecraft/textures/";
+    const auto list = OriginalIcons::textures();
+    const QSet<QString> wanted(list.begin(), list.end());
+    QHash<QString, QByteArray> found;
+    MMCZip::ArchiveReader reader(jar);
+    reader.parse([&](MMCZip::ArchiveReader::File* file) -> Result<> {
+        const QString name = file->filename();
+        if (name.startsWith(prefix) && name.endsWith(".png")) {
+            const QString key = name.mid(prefix.size()).chopped(4);
+            if (wanted.contains(key)) {
+                if (auto data = file->readAll()) {
+                    found.insert(key, *data);
+                }
+                return {};
+            }
+        }
+        return file->skip();
+    });
+    const auto icons = OriginalIcons::render([&found](const QString& key) { return found.value(key); });
+    if (icons.isEmpty() || !QDir().mkpath(target)) {
+        return {};
+    }
+    for (auto it = icons.begin(); it != icons.end(); ++it) {
+        it->save(target + "/" + it.key() + ".png");
+    }
+    QFile marker(done);
+    if (!marker.open(QIODevice::WriteOnly)) {
+        qWarning() << "Could not mark" << target << "as complete";
+    }
+    return target;
+}
+
+}  // namespace
+
+void IconList::setStyle(Style style)
+{
+    m_style = style;
+    if (style == Style::Original && m_originals.isEmpty()) {
+        loadOriginals();
+    }
+    applyStyle();
+}
+
+void IconList::loadOriginals()
+{
+    const QFileInfo jar = newestClient();
+    if (m_loadingOriginals || !jar.exists()) {
+        return;
+    }
+    m_loadingOriginals = true;
+    const QString target = "cache/instance-icons/3-" + jar.completeBaseName();
+    auto* watcher = new QFutureWatcher<QString>(this);
+    connect(watcher, &QFutureWatcher<QString>::finished, this, [this, watcher] {
+        watcher->deleteLater();
+        m_loadingOriginals = false;
+        const QDir dir(watcher->result());
+        if (!watcher->result().isEmpty()) {
+            for (const auto& file : dir.entryInfoList({ "*.png" }, QDir::Files)) {
+                m_originals.insert(file.completeBaseName(), QIcon(file.absoluteFilePath()));
+            }
+        }
+        applyStyle();
+    });
+    watcher->setFuture(QtConcurrent::run(prepareOriginals, jar.absoluteFilePath(), QDir(target).absolutePath()));
+}
+
+void IconList::applyStyle()
+{
+    const QIcon server = hasServerIcon() ? QIcon(QFileInfo(s_serverIcon).absoluteFilePath()) : QIcon();
+    for (int row = 0; row < m_icons.size(); ++row) {
+        auto& icon = m_icons[row];
+        if (!icon.has(Builtin)) {
+            continue;
+        }
+        QIcon picture;
+        if (icon.m_key == "hypixel") {
+            picture = server;
+        } else if (m_style == Style::Original) {
+            picture = m_originals.value(icon.m_key);
+        }
+        // An empty picture makes the entry fall back to the drawing of the icon theme.
+        icon.replace(Builtin, icon.m_key);
+        icon.m_images[Builtin].icon = picture;
+        dataChanged(index(row), index(row));
+        emit iconUpdated(icon.m_key);
+    }
+    emit styleApplied();
+}
+
+bool IconList::hasServerIcon() const
+{
+    return QFile::exists(s_serverIcon);
+}
+
+void IconList::setServerIcon(const QByteArray& png)
+{
+    const QImage image = QImage::fromData(png, "PNG");
+    if (image.isNull() || !FS::ensureFilePathExists(s_serverIcon)) {
+        return;
+    }
+    // Whole multiples keep the little picture crisp on Retina displays.
+    image.scaled(image.size() * 4, Qt::KeepAspectRatio, Qt::FastTransformation).save(s_serverIcon);
+    applyStyle();
 }

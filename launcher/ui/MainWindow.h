@@ -267,6 +267,8 @@ class MainWindow : public QMainWindow {
     void setupMacFooter();
     void updateMacFooterColors();
     QWidget* m_macNewsRow = nullptr;
+    QAction* makeIconStyleAction();
+    void fetchServerIcon();
     QWidget* m_macStatusRow = nullptr;
     class MacInspector* m_macInspector = nullptr;
 #endif

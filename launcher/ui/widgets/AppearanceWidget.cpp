@@ -55,6 +55,13 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
 
     m_ui->catPreview->setGraphicsEffect(new QGraphicsOpacityEffect(this));
 
+#ifdef Q_OS_MACOS
+    for (QWidget* widget : { static_cast<QWidget*>(m_ui->enableCatCheckBox), static_cast<QWidget*>(m_ui->catSettingsBox), static_cast<QWidget*>(m_ui->catPackLabel),
+                             static_cast<QWidget*>(m_ui->catPackComboBox), static_cast<QWidget*>(m_ui->catPackFolder), static_cast<QWidget*>(m_ui->catPreview) }) {
+        widget->hide();
+    }
+#endif
+
     m_defaultFormat = QTextCharFormat(m_ui->consolePreview->currentCharFormat());
 
     if (themesOnly) {

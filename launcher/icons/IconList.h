@@ -79,11 +79,20 @@ class IconList : public QAbstractListModel {
 
     const MMCIcon* icon(const QString& key) const;
 
+    /// Built-in icons can be drawn by us or taken from the user's own copy of Minecraft.
+    enum class Style { Glass, Original };
+    void setStyle(Style style);
+    Style style() const { return m_style; }
+    /// Picture of the Hypixel server, as the server itself announces it.
+    void setServerIcon(const QByteArray& png);
+    bool hasServerIcon() const;
+
     void startWatching();
     void stopWatching();
 
    signals:
     void iconUpdated(QString key);
+    void styleApplied();
 
    private:
     // hide copy constructor
@@ -92,6 +101,8 @@ class IconList : public QAbstractListModel {
     IconList& operator=(const IconList&) = delete;
     void reindex();
     bool addPath(const QString& path);
+    void applyStyle();
+    void loadOriginals();
     QStringList getIconFilePaths() const;
 
    public slots:
@@ -103,6 +114,9 @@ class IconList : public QAbstractListModel {
    private:
     shared_qobject_ptr<QFileSystemWatcher> m_watcher;
     bool m_isWatching;
+    Style m_style = Style::Glass;
+    bool m_loadingOriginals = false;
+    QHash<QString, QIcon> m_originals;
     QMap<QString, int> m_nameIndex;
     QList<MMCIcon> m_icons;
     QDir m_dir;
