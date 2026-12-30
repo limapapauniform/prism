@@ -83,7 +83,9 @@ jobs:
         with: { name: "PrismGlass-${{ matrix.runner }}", path: PrismGlass.zip, retention-days: 5, compression-level: 0 }
       - name: Capturas
         if: always()
-        run: bash .github/scripts/capturas.sh
+        run: |
+          HOMEBREW_NO_AUTO_UPDATE=1 brew install -q cliclick || true
+          bash .github/scripts/capturas.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "capturas-${{ matrix.runner }}", path: shots, retention-days: 5 }

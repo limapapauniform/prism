@@ -32,6 +32,19 @@ PID=$!
 sleep 12; snap 0_inicio
 key 'keystroke return' 6; snap 0_login
 key 'key code 53' 2; key 'key code 53' 3; snap 1_principal
+if command -v cliclick; then
+  # cada peça nativa: linha com menu, barra, conta, seta do Launch, botão direito, lista lateral
+  cliclick -w 300 c:736,393; sleep 2; snap c1_menu_pasta; key 'key code 53' 1
+  cliclick -w 300 c:662,64; sleep 2; snap c2_barra_pastas; key 'key code 53' 1
+  cliclick -w 300 c:858,64; sleep 2; snap c3_contas; key 'key code 53' 1
+  cliclick -w 300 c:877,241; sleep 2; snap c4_opcoes_launch; key 'key code 53' 1
+  cliclick -w 300 c:299,467; sleep 2; snap c5_selecao
+  cliclick -w 300 rc:416,167; sleep 2; snap c6_botao_direito; key 'key code 53' 1
+  cliclick -w 300 c:699,64; sleep 4; cliclick -w 300 c:214,156; sleep 2; snap c7_ajustes_aparencia; key 'key code 53' 2
+  cliclick -w 300 c:728,329; sleep 4; snap c8_editar_pelo_painel; key 'keystroke "w" using command down' 2
+  cliclick -w 300 c:166,116; sleep 1; snap c9_grupo_recolhido; cliclick -w 300 c:166,116; sleep 1
+  cliclick -w 300 dd:911,669 dm:960,690 du:960,690; sleep 2; snap c10_redimensionado
+fi
 key 'keystroke "," using command down' 4; snap 2_ajustes
 key 'key code 53' 2
 key 'keystroke "n" using command down' 6; snap 3_nova
