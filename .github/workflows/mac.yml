@@ -15,8 +15,15 @@ permissions:
 
 jobs:
   mac:
-    runs-on: macos-26
-    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: macos-26, archs: arm64, triplet: arm64-osx, host: arm64-osx }
+          - { runner: xcode-27, archs: arm64, triplet: arm64-osx, host: arm64-osx }
+          - { runner: macos-26-intel, archs: "x86_64;arm64", triplet: universal-osx, host: x64-osx }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
     env:
       MACOSX_DEPLOYMENT_TARGET: "26.0"
       VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/.vcpkg-cache
@@ -27,10 +34,11 @@ jobs:
         with: { submodules: true }
       - name: Ferramentas
         run: |
-          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+          sw_vers
           xcodebuild -version
           HOMEBREW_NO_AUTO_UPDATE=1 brew install -q ninja ccache extra-cmake-modules
-          echo "JAVA_HOME=$JAVA_HOME_17_arm64" >> "$GITHUB_ENV"
+          echo "JAVA_HOME=${JAVA_HOME_17_arm64:-$JAVA_HOME_17_X64}" >> "$GITHUB_ENV"
           mkdir -p "$VCPKG_DEFAULT_BINARY_CACHE"
       - uses: actions/cache/restore@v4
         with:
@@ -38,8 +46,8 @@ jobs:
             .vcpkg-cache
             .ccache
             qt
-          key: mac-${{ github.run_id }}
-          restore-keys: mac-
+          key: ${{ matrix.runner }}-${{ github.run_id }}
+          restore-keys: ${{ matrix.runner }}-
       - name: Qt
         run: |
           if [ ! -d qt/6.11.2/macos ]; then
@@ -51,7 +59,7 @@ jobs:
         run: |
           [ -x cmake/vcpkg/vcpkg ] || cmake/vcpkg/bootstrap-vcpkg.sh -disableMetrics
           cmake --preset default -DCMAKE_PREFIX_PATH="$PWD/qt/6.11.2/macos" \
-            -DCMAKE_OSX_ARCHITECTURES=arm64 -DVCPKG_TARGET_TRIPLET=arm64-osx -DVCPKG_HOST_TRIPLET=arm64-osx \
+            "-DCMAKE_OSX_ARCHITECTURES=${{ matrix.archs }}" -DVCPKG_TARGET_TRIPLET=${{ matrix.triplet }} -DVCPKG_HOST_TRIPLET=${{ matrix.host }} \
             -DCMAKE_CXX_COMPILER_LAUNCHER=ccache -DCMAKE_C_COMPILER_LAUNCHER=ccache \
             -DENABLE_LTO=OFF -DLauncher_BUILD_PLATFORM=personal -DBUILD_TESTING=OFF
       - name: Compilar
@@ -63,7 +71,7 @@ jobs:
             .vcpkg-cache
             .ccache
             qt
-          key: mac-${{ github.run_id }}
+          key: ${{ matrix.runner }}-${{ github.run_id }}
       - name: Empacotar
         run: |
           cmake --install build --config Release
@@ -73,10 +81,10 @@ jobs:
           codesign --verify --deep "Prism Glass.app"
           ditto -c -k --sequesterRsrc --keepParent "Prism Glass.app" ../PrismGlass.zip
       - uses: actions/upload-artifact@v4
-        with: { name: PrismGlass, path: PrismGlass.zip, retention-days: 5, compression-level: 0 }
+        with: { name: "PrismGlass-${{ matrix.runner }}", path: PrismGlass.zip, retention-days: 5, compression-level: 0 }
       - name: Capturas
         if: always()
         run: bash .github/scripts/capturas.sh
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: capturas, path: shots, retention-days: 5 }
+        with: { name: "capturas-${{ matrix.runner }}", path: shots, retention-days: 5 }
