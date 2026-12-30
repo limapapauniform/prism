@@ -1354,6 +1354,10 @@ target_link_libraries(${Launcher_Name} Launcher_logic)
 
 if(DEFINED Launcher_APP_BINARY_NAME)
     set_target_properties(${Launcher_Name} PROPERTIES OUTPUT_NAME "${Launcher_APP_BINARY_NAME}")
+    if(APPLE)
+        # The bundle takes the executable's name, and both have to match BINARY_DEST_DIR.
+        set_target_properties(${Launcher_Name} PROPERTIES OUTPUT_NAME "${Launcher_Name}")
+    endif()
 endif()
 if(DEFINED Launcher_BINARY_RPATH)
     SET_TARGET_PROPERTIES(${Launcher_Name} PROPERTIES INSTALL_RPATH "${Launcher_BINARY_RPATH}")

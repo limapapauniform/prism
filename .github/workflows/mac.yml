@@ -21,7 +21,6 @@ jobs:
         include:
           - { runner: macos-26, archs: arm64, triplet: arm64-osx, host: arm64-osx }
           - { runner: xcode-27, archs: arm64, triplet: arm64-osx, host: arm64-osx }
-          - { runner: macos-26-intel, archs: "x86_64;arm64", triplet: universal-osx, host: x64-osx }
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 90
     env:

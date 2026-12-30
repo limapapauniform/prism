@@ -1,7 +1,7 @@
 #!/bin/bash
 # Abre o app com instâncias de exemplo e fotografa cada tela.
 set -x
-APP="$PWD/install/Prism Glass.app/Contents/MacOS/prismlauncher"
+APP="$PWD/install/Prism Glass.app/Contents/MacOS/PrismGlass"
 D=/tmp/pg; S="$PWD/shots"; rm -rf $D; mkdir -p $D/instances "$S"
 cat > $D/prismlauncher.cfg <<C
 [General]
@@ -26,6 +26,7 @@ echo '{"formatVersion":"1","groups":{"Servers":{"hidden":false,"instances":["hyp
 key() { osascript -e "tell application \"System Events\" to $1"; sleep "${2:-2}"; }
 snap() { screencapture -x "$S/$1.png"; }
 osascript -e 'tell application "System Events" to tell appearance preferences to set dark mode to false'
+ls "$PWD/install/Prism Glass.app/Contents/MacOS" | head -20
 "$APP" -d $D > "$S/app.log" 2>&1 &
 PID=$!
 sleep 12; snap 0_inicio
@@ -40,6 +41,6 @@ osascript -e 'tell application "System Events" to tell appearance preferences to
 sleep 3; snap 5_editar_escuro
 key 'keystroke "w" using command down' 3; snap 6_principal_escuro
 kill $PID; sleep 2
-cp ~/Library/Logs/DiagnosticReports/prismlauncher* "$S/" 2>/dev/null
+cp ~/Library/Logs/DiagnosticReports/PrismGlass* "$S/" 2>/dev/null
 cp $D/logs/*.log "$S/" 2>/dev/null
 true
