@@ -652,7 +652,7 @@ MacInspector::MacInspector(QAction* launch, QAction* kill, const QList<QAction*>
         // The accent-coloured glass keeps template images dark, so the glyph carries its own colour.
         p->launch.image = [symbolImage("launch", 12, NSFontWeightSemibold)
             imageWithSymbolConfiguration:[NSImageSymbolConfiguration configurationWithPaletteColors:@[ textColor ]]];
-        p->launch.image.template = NO;
+        [p->launch.image setTemplate:NO];
         p->launch.enabled = launch->isEnabled();
         p->launch.toolTip = plainToolTip(launch);
         p->launchMenu.enabled = launch->isEnabled();
