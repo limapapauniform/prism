@@ -990,7 +990,8 @@ void writeSymbolThemes(const QString& directory)
         CGFloat white;
         CGFloat alpha;
     };
-    for (const Variant& variant : { Variant{ "sfsymbols-light", "flat", 0.0, 0.75 }, Variant{ "sfsymbols-dark", "flat_white", 1.0, 0.85 } }) {
+    // The plain one is only the sample shown in the Appearance settings.
+    for (const Variant& variant : { Variant{ "sfsymbols", "flat", 0.5, 1.0 }, Variant{ "sfsymbols-light", "flat", 0.0, 0.75 }, Variant{ "sfsymbols-dark", "flat_white", 1.0, 0.85 } }) {
         const QString root = directory + "/" + variant.id;
         QDir().mkpath(root + "/symbols");
 

@@ -42,7 +42,7 @@ if command -v cliclick; then
   cliclick -w 300 rc:416,167; sleep 2; snap c6_botao_direito; key 'key code 53' 1
   cliclick -w 300 c:699,64; sleep 4; cliclick -w 300 c:214,156; sleep 2; snap c7_ajustes_aparencia; key 'key code 53' 2
   cliclick -w 300 c:728,329; sleep 4; snap c8_editar_pelo_painel; key 'keystroke "w" using command down' 2
-  cliclick -w 300 c:166,116; sleep 1; snap c9_grupo_recolhido; cliclick -w 300 c:166,116; sleep 1
+  cliclick -w 300 c:560,560; sleep 1; cliclick -w 300 c:166,116; sleep 1; snap c9_grupo_recolhido; cliclick -w 300 c:190,282; sleep 1; snap c9b_grupo_dois; cliclick -w 300 c:166,116; sleep 1
   cliclick -w 300 dd:911,669 dm:960,690 du:960,690; sleep 2; snap c10_redimensionado
 fi
 key 'keystroke "," using command down' 4; snap 2_ajustes

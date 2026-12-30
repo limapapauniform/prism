@@ -62,12 +62,6 @@ ThemeManager::ThemeManager()
     const QString symbolPath = QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + "/symbols";
     MacChrome::writeSymbolThemes(symbolPath);
     searchPaths.prepend(symbolPath);
-    {
-        IconTheme symbols(s_symbolTheme, symbolPath + "/" + s_symbolTheme + "-light");
-        if (symbols.load()) {
-            addIconTheme(std::move(symbols));
-        }
-    }
     QObject::connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, qApp, [this] {
         if (QIcon::themeName().startsWith(s_symbolTheme)) {
             QIcon::setThemeName(symbolThemeVariant());
@@ -152,6 +146,17 @@ void ThemeManager::initializeIcons()
         addIconTheme(std::move(theme));
         themeDebugLog() << "Loaded Built-In Icon Theme" << id;
     }
+
+#ifdef Q_OS_MACOS
+    {
+        // Registered here because refresh() clears the list and calls this again.
+        const QString path = QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + "/symbols/" + s_symbolTheme;
+        IconTheme symbols(s_symbolTheme, path);
+        if (symbols.load()) {
+            addIconTheme(std::move(symbols));
+        }
+    }
+#endif
 
     if (!m_iconThemeFolder.mkpath(".")) {
         themeWarningLog() << "Couldn't create icon theme folder";
