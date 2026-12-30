@@ -111,8 +111,8 @@ const QHash<QString, QStringList>& systemArtTable()
     static const QString tools = "/System/Applications/Utilities/";
     static const QHash<QString, QStringList> table{
         { "about", { core + "ToolbarInfo.icns" } },
-        { "accounts", { core + "UserIcon.icns", core + "GroupIcon.icns" } },
-        { "noaccount", { core + "UserIcon.icns", core + "GroupIcon.icns" } },
+        { "accounts", { apps + "Contacts.app" } },
+        { "noaccount", { apps + "Contacts.app" } },
         { "appearance", { "/System/Library/ColorPickers", apps + "Photos.app" } },
         { "bug", { "/System/Library/CoreServices/Applications/Feedback Assistant.app" } },
         { "centralmods", { core + "ToolbarUtilitiesFolderIcon.icns", core + "GenericFolderIcon.icns" } },
@@ -124,7 +124,7 @@ const QHash<QString, QStringList>& systemArtTable()
         { "delete", { core + "TrashIcon.icns" } },
         { "export", { "/System/Library/CoreServices/Applications/Archive Utility.app" } },
         { "externaltools", { apps + "Automator.app" } },
-        { "help", { core + "HelpIcon.icns", apps + "Tips.app" } },
+        { "help", { apps + "Tips.app" } },
         { "instance-settings", { apps + "System Settings.app" } },
         { "java", { core + "ExecutableBinaryIcon.icns" } },
         { "language", { apps + "Dictionary.app" } },

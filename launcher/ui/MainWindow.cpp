@@ -1285,6 +1285,9 @@ void MainWindow::updateInstanceToolIcon(QString new_icon)
     auto icon = APPLICATION->icons()->getIcon(m_currentInstIcon);
     ui->actionChangeInstIcon->setIcon(icon);
     m_changeIconButton->setIcon(icon);
+#ifdef Q_OS_MACOS
+    updateMacInspector();
+#endif
 }
 
 void MainWindow::setSelectedInstanceById(const QString& id)
@@ -1979,6 +1982,7 @@ void MainWindow::setupMacChrome()
                                     });
 
     ui->viewMenu->removeAction(ui->actionCAT);
+    ui->foldersMenu->removeAction(ui->actionViewCatPackFolder);
     ui->viewMenu->removeAction(ui->actionToggleStatusBar);
     fetchServerIcon();
 
