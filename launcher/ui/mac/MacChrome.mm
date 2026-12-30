@@ -248,6 +248,7 @@ static PGHandler* makeHandler(std::function<void(id)> block)
         ]];
         [self setAccessibilityElement:YES];
         [self setAccessibilityRole:sidebar ? NSAccessibilityRowRole : NSAccessibilityButtonRole];
+        super.enabled = YES;
         [self refreshColors];
     }
     return self;
