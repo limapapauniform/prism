@@ -40,6 +40,8 @@ if command -v cliclick; then
   cliclick -w 300 c:877,241; sleep 2; snap c4_opcoes_launch; key 'key code 53' 1
   cliclick -w 300 c:299,467; sleep 2; snap c5_selecao
   cliclick -w 300 rc:416,167; sleep 2; snap c6_botao_direito; key 'key code 53' 1
+  cliclick -w 300 c:184,333; sleep 1; snap c6b_clique_depois
+  cliclick -w 300 kd:ctrl c:299,467 ku:ctrl; sleep 1; key 'key code 53' 1; cliclick -w 300 c:416,167; sleep 1
   cliclick -w 300 c:699,64; sleep 4; cliclick -w 300 c:214,156; sleep 2; snap c7_ajustes_aparencia; key 'key code 53' 2
   cliclick -w 300 c:728,329; sleep 4; snap c8_editar_pelo_painel; key 'keystroke "w" using command down' 2
   cliclick -w 300 c:560,560; sleep 1; cliclick -w 300 c:166,116; sleep 1; snap c9_grupo_recolhido; cliclick -w 300 c:190,282; sleep 1; snap c9b_grupo_dois; cliclick -w 300 c:166,116; sleep 1

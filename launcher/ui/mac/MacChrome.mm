@@ -973,10 +973,33 @@ void installToolbar(QMainWindow* window, const QList<ToolbarItem>& items)
 
 void popupMenu(QMenu* menu, const QPoint& globalPos)
 {
+    NSEvent* press = [[NSApp.currentEvent retain] autorelease];
     emit menu->aboutToShow();
     NSMenu* native = menu->toNSMenu();
     const CGFloat screenHeight = NSMaxY(NSScreen.screens.firstObject.frame);
     [native popUpMenuPositioningItem:nil atLocation:NSMakePoint(globalPos.x(), screenHeight - globalPos.y()) inView:nil];
+
+    // Menu tracking swallows the mouse-up. Without it Qt believes the button is still held
+    // and ignores the clicks that follow, so hand it the release it is waiting for.
+    NSEventType release = NSEventTypeApplicationDefined;
+    if (press.type == NSEventTypeRightMouseDown) {
+        release = NSEventTypeRightMouseUp;
+    } else if (press.type == NSEventTypeLeftMouseDown) {
+        release = NSEventTypeLeftMouseUp;  // Control-click
+    }
+    if (release != NSEventTypeApplicationDefined) {
+        NSEvent* event = [NSEvent mouseEventWithType:release
+                                            location:press.locationInWindow
+                                       modifierFlags:press.modifierFlags
+                                           timestamp:NSProcessInfo.processInfo.systemUptime
+                                        windowNumber:press.windowNumber
+                                             context:nil
+                                         eventNumber:press.eventNumber
+                                          clickCount:1
+                                            pressure:0];
+        [NSApp postEvent:event atStart:YES];
+    }
+
     // The chosen action is delivered through the event loop, so let it run first.
     QTimer::singleShot(1000, menu, &QObject::deleteLater);
 }
