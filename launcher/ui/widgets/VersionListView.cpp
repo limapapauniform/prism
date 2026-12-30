@@ -135,6 +135,16 @@ void VersionListView::paintInfoLabel(QPaintEvent* event) const
     // calculate the rect for the overlay
     QPainter painter(viewport());
     painter.setRenderHint(QPainter::Antialiasing, true);
+#ifdef Q_OS_MACOS
+    QFont quietFont = QApplication::font();
+    quietFont.setPointSize(15);
+    QColor quietColor = QApplication::palette().color(QPalette::WindowText);
+    quietColor.setAlphaF(0.45F);
+    painter.setFont(quietFont);
+    painter.setPen(quietColor);
+    painter.drawText(viewport()->rect().adjusted(20, 20, -20, -20), Qt::AlignCenter | Qt::TextWordWrap, emptyString);
+    return;
+#endif
     QFont font("sans", 20);
     font.setBold(true);
 

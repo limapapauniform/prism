@@ -30,17 +30,17 @@ ls "$PWD/install/Prism Glass.app/Contents/MacOS" | head -20
 "$APP" -d $D > "$S/app.log" 2>&1 &
 PID=$!
 sleep 12; snap 0_inicio
-key 'keystroke return' 4; snap 1_principal
+key 'keystroke return' 6; snap 0_login
+key 'key code 53' 2; key 'key code 53' 3; snap 1_principal
 key 'keystroke "," using command down' 4; snap 2_ajustes
 key 'key code 53' 2
-key 'keystroke "n" using command down' 5; snap 3_nova
+key 'keystroke "n" using command down' 6; snap 3_nova
 key 'key code 53' 2
-"$APP" -d $D --show hypixel >> "$S/app.log" 2>&1
-sleep 4; snap 4_editar
+key 'keystroke "i" using command down' 5; snap 4_editar
 osascript -e 'tell application "System Events" to tell appearance preferences to set dark mode to true'
 sleep 3; snap 5_editar_escuro
 key 'keystroke "w" using command down' 3; snap 6_principal_escuro
+key 'keystroke "," using command down' 4; snap 7_ajustes_escuro
 kill $PID; sleep 2
 cp ~/Library/Logs/DiagnosticReports/PrismGlass* "$S/" 2>/dev/null
-cp $D/logs/*.log "$S/" 2>/dev/null
 true

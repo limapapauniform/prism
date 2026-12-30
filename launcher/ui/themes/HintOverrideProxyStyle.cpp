@@ -18,6 +18,12 @@
 
 #include "HintOverrideProxyStyle.h"
 
+#ifdef Q_OS_MACOS
+#include <QPainter>
+#include <QScrollArea>
+#include <QStyleOption>
+#endif
+
 HintOverrideProxyStyle::HintOverrideProxyStyle(QStyle* style) : QProxyStyle(style)
 {
     setObjectName(baseStyle()->objectName());
@@ -44,3 +50,27 @@ int HintOverrideProxyStyle::styleHint(QStyle::StyleHint hint,
 
     return QProxyStyle::styleHint(hint, option, widget, returnData);
 }
+
+#ifdef Q_OS_MACOS
+void HintOverrideProxyStyle::drawPrimitive(PrimitiveElement element,
+                                           const QStyleOption* option,
+                                           QPainter* painter,
+                                           const QWidget* widget) const
+{
+    if (element == PE_Frame) {
+        // Scroll areas only group content, so they need no box. Lists get a hairline.
+        if (qobject_cast<const QScrollArea*>(widget)) {
+            return;
+        }
+        QColor line = option->palette.color(QPalette::WindowText);
+        line.setAlphaF(0.12F);
+        painter->save();
+        painter->setPen(line);
+        painter->setBrush(Qt::NoBrush);
+        painter->drawRect(option->rect.adjusted(0, 0, -1, -1));
+        painter->restore();
+        return;
+    }
+    QProxyStyle::drawPrimitive(element, option, painter, widget);
+}
+#endif

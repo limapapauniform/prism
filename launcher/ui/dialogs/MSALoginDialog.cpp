@@ -72,6 +72,9 @@ QString formatError(const QString& reason)
 MSALoginDialog::MSALoginDialog(QWidget* parent) : QDialog(parent), ui(new Ui::MSALoginDialog)
 {
     ui->setupUi(this);
+#ifdef Q_OS_MACOS
+    ui->loginButton->setMinimumHeight(0);  // taller buttons lose the native shape
+#endif
 
     // make font monospace
     QFont font;

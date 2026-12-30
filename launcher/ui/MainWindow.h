@@ -264,6 +264,10 @@ class MainWindow : public QMainWindow {
 #ifdef Q_OS_MACOS
     void setupMacChrome();
     void updateMacInspector();
+    void setupMacFooter();
+    void updateMacFooterColors();
+    QWidget* m_macNewsRow = nullptr;
+    QWidget* m_macStatusRow = nullptr;
     class MacInspector* m_macInspector = nullptr;
 #endif
 

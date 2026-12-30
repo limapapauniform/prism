@@ -629,7 +629,17 @@ MacInspector::MacInspector(QAction* launch, QAction* kill, const QList<QAction*>
     p->connectButton(p->launchMenu, [launch](id sender) { popUnder(launch->menu(), static_cast<NSView*>(sender)); });
 
     auto updateLaunch = [this, launch] {
-        p->launch.title = plainTitle(launch->text());
+        NSMutableParagraphStyle* centered = [[[NSMutableParagraphStyle alloc] init] autorelease];
+        centered.alignment = NSTextAlignmentCenter;
+        NSColor* textColor = launch->isEnabled() ? NSColor.whiteColor : NSColor.disabledControlTextColor;
+        p->launch.attributedTitle = [[[NSAttributedString alloc]
+            initWithString:plainTitle(launch->text())
+                attributes:@{
+                    NSFontAttributeName : [NSFont systemFontOfSize:13 weight:NSFontWeightSemibold],
+                    NSForegroundColorAttributeName : textColor,
+                    NSParagraphStyleAttributeName : centered,
+                }] autorelease];
+        p->launch.contentTintColor = textColor;
         p->launch.image = symbolImage("launch", 12, NSFontWeightSemibold);
         p->launch.enabled = launch->isEnabled();
         p->launch.toolTip = plainToolTip(launch);

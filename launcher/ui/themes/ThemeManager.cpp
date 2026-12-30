@@ -39,6 +39,7 @@
 #include <QGuiApplication>
 #include <QStandardPaths>
 #include <QStyleHints>
+#include <QTimer>
 #include "ui/mac/MacChrome.h"
 
 static const QString s_symbolTheme = QStringLiteral("sfsymbols");
@@ -67,10 +68,12 @@ ThemeManager::ThemeManager()
             addIconTheme(std::move(symbols));
         }
     }
-    QObject::connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, qApp, [] {
+    QObject::connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, qApp, [this] {
         if (QIcon::themeName().startsWith(s_symbolTheme)) {
             QIcon::setThemeName(symbolThemeVariant());
         }
+        // The palette is replaced right after this signal; the title bars follow it.
+        QTimer::singleShot(0, qApp, [this] { setTitlebarColorOfAllWindowsOnMac(qApp->palette().window().color()); });
     });
 #endif
     QIcon::setThemeSearchPaths(searchPaths);

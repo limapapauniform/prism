@@ -72,6 +72,9 @@
 #include <QTextEdit>
 #include <QToolBar>
 #ifdef Q_OS_MACOS
+#include <QGuiApplication>
+#include <QStyleHints>
+#include <QTimer>
 #include "ui/mac/MacChrome.h"
 #endif
 #include <QToolButton>
@@ -155,7 +158,11 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
     ui->setupUi(this);
 
     setWindowIcon(APPLICATION->logo());
+#ifdef Q_OS_MACOS
+    setWindowTitle(BuildConfig.LAUNCHER_DISPLAYNAME);  // the version is in the About window
+#else
     setWindowTitle(APPLICATION->applicationDisplayName());
+#endif
 #ifndef QT_NO_ACCESSIBILITY
     setAccessibleName(BuildConfig.LAUNCHER_DISPLAYNAME);
 #endif
@@ -274,8 +281,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
     // add the toolbar toggles to the view menu
 #ifndef Q_OS_MACOS
     ui->viewMenu->addAction(ui->instanceToolBar->toggleViewAction());
-#endif
     ui->viewMenu->addAction(ui->newsToolBar->toggleViewAction());
+#endif
 
     updateThemeMenu();
     updateMainToolBar();
@@ -394,6 +401,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
     m_statusCenter = new QLabel(tr("Total playtime: 0s"), this);
     statusBar()->addPermanentWidget(m_statusLeft, 1);
     statusBar()->addPermanentWidget(m_statusCenter, 0);
+#ifdef Q_OS_MACOS
+    setupMacFooter();
+#endif
 
     // Add "manage accounts" button, right align
     QWidget* spacer = new QWidget();
@@ -506,7 +516,14 @@ QMenu* MainWindow::createPopupMenu()
 }
 void MainWindow::setStatusBarVisibility(bool state)
 {
+#ifdef Q_OS_MACOS
+    statusBar()->hide();  // its labels live in the footer
+    if (m_macStatusRow) {
+        m_macStatusRow->setVisible(state);
+    }
+#else
     statusBar()->setVisible(state);
+#endif
     APPLICATION->settings()->set("StatusBarVisible", state);
 }
 void MainWindow::lockToolbars(bool state)
@@ -1965,6 +1982,101 @@ void MainWindow::setupMacChrome()
     connect(m_macInspector, &MacInspector::nameClicked, this, &MainWindow::on_actionRenameInstance_triggered);
     setContentsMargins(0, 0, MacChrome::InspectorWidth + MacChrome::Gutter, 0);
     setMinimumSize(760, 520);
+}
+
+void MainWindow::setupMacFooter()
+{
+    ui->newsToolBar->hide();
+    statusBar()->hide();
+
+    auto makeRow = [](QWidget* left, QWidget* right) {
+        auto* row = new QWidget;
+        auto* layout = new QHBoxLayout(row);
+        layout->setContentsMargins(0, 0, 0, 0);
+        layout->setSpacing(MacChrome::Inset);
+        layout->addWidget(left, 1);
+        layout->addWidget(right, 0);
+        return row;
+    };
+
+    // A plain label keeps the headline on the same leading edge as the line below it.
+    auto* headline = new QToolButton;
+    headline->setObjectName("macHeadline");
+    auto* headlineBox = new QWidget;
+    auto* headlineLayout = new QHBoxLayout(headlineBox);
+    headlineLayout->setContentsMargins(0, 0, 0, 0);
+    headlineLayout->addWidget(headline);
+    headlineLayout->addStretch(1);
+    connect(headline, &QToolButton::clicked, this, &MainWindow::newsButtonClicked);
+    auto syncNews = [this, headline] {
+        headline->setText(newsLabel->text());
+        headline->setEnabled(newsLabel->isEnabled());
+    };
+    connect(m_newsChecker.get(), &NewsChecker::newsLoaded, this, syncNews);
+    syncNews();
+
+    auto* more = new QToolButton;
+    more->setText(ui->actionMoreNews->text().remove('&'));
+    connect(more, &QToolButton::clicked, ui->actionMoreNews, &QAction::trigger);
+    m_macNewsRow = makeRow(headlineBox, more);
+    m_macStatusRow = makeRow(m_statusLeft, m_statusCenter);
+    m_statusLeft->show();
+    m_statusCenter->show();
+
+    for (auto* button : { headline, more }) {
+        button->setFocusPolicy(Qt::NoFocus);
+        button->setCursor(Qt::PointingHandCursor);
+        button->setMinimumWidth(1);
+        button->setStyleSheet("QToolButton { border: none; padding: 0; margin: 0; background: transparent; }");
+    }
+
+    auto* footer = new QWidget(this);
+    footer->setObjectName("macFooter");
+    auto* footerLayout = new QVBoxLayout(footer);
+    footerLayout->setContentsMargins(MacChrome::ContentMargin, 8, MacChrome::ContentMargin, 14);
+    footerLayout->setSpacing(4);
+    footerLayout->addWidget(m_macNewsRow);
+    footerLayout->addWidget(m_macStatusRow);
+
+    // Swap the horizontal layout for a column: instances on top, footer below.
+    auto* column = new QVBoxLayout;
+    column->setContentsMargins(0, 0, 0, 0);
+    column->setSpacing(0);
+    ui->horizontalLayout->removeWidget(view);
+    column->addWidget(view, 1);
+    column->addWidget(footer);
+    ui->horizontalLayout->addLayout(column);
+
+    m_macStatusRow->setVisible(APPLICATION->settings()->get("StatusBarVisible").toBool());
+    auto* toggleNews = new QAction(tr("News Toolbar"), this);
+    toggleNews->setCheckable(true);
+    toggleNews->setChecked(true);
+    connect(toggleNews, &QAction::toggled, m_macNewsRow, &QWidget::setVisible);
+    ui->viewMenu->addAction(toggleNews);
+
+    updateMacFooterColors();
+    connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this,
+            [this] { QTimer::singleShot(0, this, &MainWindow::updateMacFooterColors); });
+}
+
+void MainWindow::updateMacFooterColors()
+{
+    auto* footer = findChild<QWidget*>("macFooter");
+    if (!footer) {
+        return;
+    }
+    QPalette palette = QApplication::palette();
+    QColor color = palette.color(QPalette::WindowText);
+    color.setAlphaF(0.55F);
+    for (auto role : { QPalette::WindowText, QPalette::Text, QPalette::ButtonText }) {
+        palette.setColor(role, color);
+    }
+    QFont font = QApplication::font();
+    font.setPointSize(11);
+    for (auto* widget : footer->findChildren<QWidget*>()) {
+        widget->setPalette(palette);
+        widget->setFont(font);
+    }
 }
 
 void MainWindow::updateMacInspector()
