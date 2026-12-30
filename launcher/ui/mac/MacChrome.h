@@ -10,6 +10,7 @@
 #pragma once
 
 #include <QIcon>
+#include <QLabel>
 #include <QList>
 #include <QPoint>
 #include <QString>
@@ -46,6 +47,19 @@ void popupMenu(QMenu* menu, const QPoint& globalPos);
 void writeSymbolThemes(const QString& directory);
 
 }  // namespace MacChrome
+
+/// Text that reacts to clicks. Unlike a button it has no inner padding, so it stays on the grid.
+class MacTextLink : public QLabel {
+    Q_OBJECT
+   public:
+    using QLabel::QLabel;
+
+   signals:
+    void clicked();
+
+   protected:
+    void mouseReleaseEvent(QMouseEvent* event) override;
+};
 
 /// A widget-sized hole in the Qt layout that is covered by a floating Liquid Glass panel.
 class MacGlassHost : public QWidget {

@@ -34,6 +34,7 @@
  */
 
 #include "MSALoginDialog.h"
+#include <QTimer>
 #include "Application.h"
 #include "Handle.h"
 #include "settings/SettingsObject.h"
@@ -74,6 +75,7 @@ MSALoginDialog::MSALoginDialog(QWidget* parent) : QDialog(parent), ui(new Ui::MS
     ui->setupUi(this);
 #ifdef Q_OS_MACOS
     ui->loginButton->setMinimumHeight(0);  // taller buttons lose the native shape
+    QTimer::singleShot(400, ui->loginButton, qOverload<>(&QWidget::update));  // repaint once the window is active
 #endif
 
     // make font monospace

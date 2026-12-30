@@ -2000,14 +2000,14 @@ void MainWindow::setupMacFooter()
     };
 
     // A plain label keeps the headline on the same leading edge as the line below it.
-    auto* headline = new QToolButton;
+    auto* headline = new MacTextLink;
     headline->setObjectName("macHeadline");
     auto* headlineBox = new QWidget;
     auto* headlineLayout = new QHBoxLayout(headlineBox);
     headlineLayout->setContentsMargins(0, 0, 0, 0);
     headlineLayout->addWidget(headline);
     headlineLayout->addStretch(1);
-    connect(headline, &QToolButton::clicked, this, &MainWindow::newsButtonClicked);
+    connect(headline, &MacTextLink::clicked, this, &MainWindow::newsButtonClicked);
     auto syncNews = [this, headline] {
         headline->setText(newsLabel->text());
         headline->setEnabled(newsLabel->isEnabled());
@@ -2015,20 +2015,23 @@ void MainWindow::setupMacFooter()
     connect(m_newsChecker.get(), &NewsChecker::newsLoaded, this, syncNews);
     syncNews();
 
-    auto* more = new QToolButton;
+    auto* more = new MacTextLink;
     more->setText(ui->actionMoreNews->text().remove('&'));
-    connect(more, &QToolButton::clicked, ui->actionMoreNews, &QAction::trigger);
+    connect(more, &MacTextLink::clicked, ui->actionMoreNews, &QAction::trigger);
     m_macNewsRow = makeRow(headlineBox, more);
     m_macStatusRow = makeRow(m_statusLeft, m_statusCenter);
     m_statusLeft->show();
     m_statusCenter->show();
 
-    for (auto* button : { headline, more }) {
-        button->setFocusPolicy(Qt::NoFocus);
-        button->setCursor(Qt::PointingHandCursor);
-        button->setMinimumWidth(1);
-        button->setStyleSheet("QToolButton { border: none; padding: 0; margin: 0; background: transparent; }");
+    for (auto* label : { headline, more }) {
+        label->setMinimumWidth(1);
+        label->setTextFormat(Qt::PlainText);
     }
+    for (auto* label : { static_cast<QLabel*>(headline), static_cast<QLabel*>(more), m_statusLeft, m_statusCenter }) {
+        label->setMargin(0);
+        label->setIndent(0);
+    }
+    view->viewport()->setBackgroundRole(QPalette::Window);  // one surface from the title bar to the footer
 
     auto* footer = new QWidget(this);
     footer->setObjectName("macFooter");

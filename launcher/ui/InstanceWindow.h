@@ -92,6 +92,10 @@ class InstanceWindow : public QMainWindow, public BasePageContainer {
     bool m_restartQueued = false;
     PageContainer* m_container = nullptr;
     QPushButton* m_closeButton = nullptr;
+#ifdef Q_OS_MACOS
+    QPushButton* m_macLaunch = nullptr;
+    QPushButton* m_macLaunchMenu = nullptr;
+#endif
     QToolButton* m_launchButton = nullptr;
     QPushButton* m_restartButton = nullptr;
     QPushButton* m_killButton = nullptr;

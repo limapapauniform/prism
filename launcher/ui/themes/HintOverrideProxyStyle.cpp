@@ -57,6 +57,20 @@ void HintOverrideProxyStyle::drawPrimitive(PrimitiveElement element,
                                            QPainter* painter,
                                            const QWidget* widget) const
 {
+    if (element == PE_PanelLineEdit) {
+        const auto* panel = qstyleoption_cast<const QStyleOptionFrame*>(option);
+        if (panel && panel->lineWidth > 0) {
+            QColor line = option->palette.color(QPalette::WindowText);
+            line.setAlphaF(0.14F);
+            painter->save();
+            painter->setRenderHint(QPainter::Antialiasing);
+            painter->setPen(line);
+            painter->setBrush(option->palette.brush(QPalette::Base));
+            painter->drawRoundedRect(QRectF(option->rect).adjusted(0.5, 0.5, -0.5, -0.5), 6, 6);
+            painter->restore();
+            return;
+        }
+    }
     if (element == PE_Frame) {
         // Scroll areas only group content, so they need no box. Lists get a hairline.
         if (qobject_cast<const QScrollArea*>(widget)) {
@@ -72,5 +86,17 @@ void HintOverrideProxyStyle::drawPrimitive(PrimitiveElement element,
         return;
     }
     QProxyStyle::drawPrimitive(element, option, painter, widget);
+}
+
+QRect HintOverrideProxyStyle::subElementRect(SubElement element, const QStyleOption* option, const QWidget* widget) const
+{
+    const QRect rect = QProxyStyle::subElementRect(element, option, widget);
+    if (element == SE_LineEditContents) {
+        const auto* panel = qstyleoption_cast<const QStyleOptionFrame*>(option);
+        if (panel && panel->lineWidth > 0) {
+            return rect.adjusted(5, 0, -5, 0);
+        }
+    }
+    return rect;
 }
 #endif

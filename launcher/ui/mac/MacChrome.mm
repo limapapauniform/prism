@@ -22,6 +22,7 @@
 #include <QListView>
 #include <QMainWindow>
 #include <QMenu>
+#include <QMouseEvent>
 #include <QPointer>
 #include <QTextStream>
 #include <QTimer>
@@ -423,6 +424,14 @@ static PGHandler* makeHandler(std::function<void(id)> block)
 }
 @end
 
+void MacTextLink::mouseReleaseEvent(QMouseEvent* event)
+{
+    if (isEnabled() && event->button() == Qt::LeftButton && rect().contains(event->position().toPoint())) {
+        emit clicked();
+    }
+    QLabel::mouseReleaseEvent(event);
+}
+
 struct MacGlassHost::Private {
     NSGlassEffectView* glass = nil;
     QList<QPointer<QWidget>> watched;
@@ -640,7 +649,10 @@ MacInspector::MacInspector(QAction* launch, QAction* kill, const QList<QAction*>
                     NSParagraphStyleAttributeName : centered,
                 }] autorelease];
         p->launch.contentTintColor = textColor;
-        p->launch.image = symbolImage("launch", 12, NSFontWeightSemibold);
+        // The accent-coloured glass keeps template images dark, so the glyph carries its own colour.
+        p->launch.image = [symbolImage("launch", 12, NSFontWeightSemibold)
+            imageWithSymbolConfiguration:[NSImageSymbolConfiguration configurationWithPaletteColors:@[ textColor ]]];
+        p->launch.image.template = NO;
         p->launch.enabled = launch->isEnabled();
         p->launch.toolTip = plainToolTip(launch);
         p->launchMenu.enabled = launch->isEnabled();

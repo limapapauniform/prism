@@ -77,7 +77,11 @@ InstanceWindow::InstanceWindow(MinecraftInstance* instance, QWidget* parent) : Q
     {
         auto horizontalLayout = new QHBoxLayout(this);
         horizontalLayout->setObjectName(QStringLiteral("horizontalLayout"));
+#ifdef Q_OS_MACOS
+        horizontalLayout->setContentsMargins(0, 0, 24, 6);  // same trailing edge as the pages
+#else
         horizontalLayout->setContentsMargins(0, 0, 6, 6);
+#endif
 
         auto btnHelp = new QPushButton(this);
         btnHelp->setText(tr("Help"));
@@ -94,6 +98,17 @@ InstanceWindow::InstanceWindow(MinecraftInstance* instance, QWidget* parent) : Q
         m_launchButton->setMinimumWidth(80);  // HACK!!
         horizontalLayout->addWidget(m_launchButton);
         connect(m_launchButton, &QPushButton::clicked, this, [this] { APPLICATION->launch(m_instance); });
+
+#ifdef Q_OS_MACOS
+        m_macLaunch = new QPushButton(tr("&Launch"), this);
+        m_macLaunch->setToolTip(m_launchButton->toolTip());
+        horizontalLayout->addWidget(m_macLaunch);
+        connect(m_macLaunch, &QPushButton::clicked, m_launchButton, &QToolButton::click);
+        m_macLaunchMenu = new QPushButton(this);
+        m_macLaunchMenu->setAccessibleName(tr("Launch options"));
+        m_macLaunchMenu->setFixedWidth(36);
+        horizontalLayout->addWidget(m_macLaunchMenu);
+#endif
 
         m_restartButton = new QPushButton(this);
         m_restartButton->setText(tr("&Restart"));
@@ -178,6 +193,14 @@ void InstanceWindow::updateButtons()
         launchMenu = new QMenu(this);
     m_instance->populateLaunchMenu(launchMenu);
     m_launchButton->setMenu(launchMenu);
+#ifdef Q_OS_MACOS
+    m_launchButton->hide();
+    m_macLaunch->setVisible(!running);
+    m_macLaunch->setEnabled(m_launchButton->isEnabled());
+    m_macLaunchMenu->setVisible(!running);
+    m_macLaunchMenu->setEnabled(m_launchButton->isEnabled());
+    m_macLaunchMenu->setMenu(launchMenu);
+#endif
 }
 
 void InstanceWindow::instanceLaunchTaskChanged(LaunchTask* proc)
